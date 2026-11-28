@@ -81,7 +81,6 @@ export const HomeScreen = () => {
 
     return (
         <Screen
-            safeTop
             refreshControl={
                 <RefreshControl
                     refreshing={refreshing}

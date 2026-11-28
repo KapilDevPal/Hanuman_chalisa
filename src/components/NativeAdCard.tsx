@@ -1,19 +1,19 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
-import {
-    NativeAdView, NativeAsset, NativeAssetType, NativeMediaView, useNativeAd,
-} from 'react-native-google-mobile-ads';
+import type * as GMA from 'react-native-google-mobile-ads';
 import { useTheme } from '../context/ThemeContext';
 import { RADIUS } from './ui';
 import { useAdsReady } from '../ads/initAds';
 import { ADS_ENABLED, NATIVE_AD_UNIT_ID } from '../ads/config';
+import { gma } from '../ads/gma';
 
 /**
  * AdMob native advanced ad styled to match the app. Renders nothing until an ad
  * has loaded, so there is no empty gap when there is no fill.
  * Policy: the "Ad" badge is always shown and the ad is never styled as app content.
  */
-const LoadedAd = () => {
+const LoadedAd = ({ ads }: { ads: typeof GMA }) => {
+    const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView, useNativeAd } = ads;
     const { colors } = useTheme();
     const { status, nativeAd } = useNativeAd({ adUnitId: NATIVE_AD_UNIT_ID, autoLoad: useAdsReady() });
 
@@ -76,4 +76,4 @@ const LoadedAd = () => {
     );
 };
 
-export const NativeAdCard = () => (ADS_ENABLED ? <LoadedAd /> : null);
+export const NativeAdCard = () => (ADS_ENABLED && gma ? <LoadedAd ads={gma} /> : null);

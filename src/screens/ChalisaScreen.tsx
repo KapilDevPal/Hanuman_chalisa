@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
@@ -12,6 +14,7 @@ import { getChalisaLanguage } from '../data/chalisaLanguages';
 import { scrollProgress, MIN_FONT, MAX_FONT } from '../utils/reading';
 import { LangBadge, GUTTER } from '../components/ui';
 import { BannerAdBar } from '../components/BannerAdBar';
+import { ChalisaFloatingPlayer } from '../components/ChalisaFloatingPlayer';
 
 const CONTENT_LANG_KEY = 'chalisa_content_lang';
 
@@ -31,7 +34,8 @@ export const ChalisaScreen = () => {
     const isFirstRun = useRef(true);
     const { requestReviewAfterSuccess } = useInAppReview();
     const finishedReading = useRef(false);
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ScrollViewInstance>(null);
+    const [readArea, setReadArea] = useState({ width: 0, height: 0 });
 
     const current = getChalisaLanguage(contentLang);
     const data = current.data;
@@ -88,22 +92,24 @@ export const ChalisaScreen = () => {
     );
 
     const renderDoha = (lines: string[], keyPrefix: string) => (
-        <View
-            style={{
-                marginBottom: 24, backgroundColor: colors.primarySoft, padding: 24, borderRadius: 24,
-                borderWidth: 1, borderColor: colors.primary + '40',
-            }}
+        <LinearGradient
+            colors={['#F3D27A', '#E2873A', '#C99331']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ marginBottom: 24, borderRadius: 24, padding: 2 }}
         >
-            {pill(`Doha • ${dohaLabel}`)}
-            {lines.map((line, index) => (
-                <Text
-                    key={`${keyPrefix}_${index}`}
-                    style={{ fontSize: fontSize + 1, lineHeight: (fontSize + 1) * 1.6, fontWeight: '800', color: colors.text, textAlign: 'center', marginBottom: 10 }}
-                >
-                    {line}
-                </Text>
-            ))}
-        </View>
+            <View style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 22, paddingTop: 20, paddingBottom: 14, borderRadius: 22 }}>
+                {pill(`Doha • ${dohaLabel}`)}
+                {lines.map((line, index) => (
+                    <Text
+                        key={`${keyPrefix}_${index}`}
+                        style={{ fontSize: fontSize + 1, lineHeight: (fontSize + 1) * 1.6, fontWeight: '800', color: colors.text, textAlign: 'center', marginBottom: 10 }}
+                    >
+                        {line}
+                    </Text>
+                ))}
+            </View>
+        </LinearGradient>
     );
 
     const sizeButton = (icon: 'remove-circle-outline' | 'add-circle-outline', delta: number) => (
@@ -113,7 +119,7 @@ export const ChalisaScreen = () => {
             activeOpacity={0.7}
             accessibilityLabel={delta > 0 ? 'Increase text size' : 'Decrease text size'}
         >
-            <Ionicons name={icon} size={20} color={colors.text} />
+            <Ionicons name={icon} size={20} color="#FFF4D6" />
         </TouchableOpacity>
     );
 
@@ -124,10 +130,11 @@ export const ChalisaScreen = () => {
                 <View style={{ height: 4, width: `${progress * 100}%`, backgroundColor: colors.primary }} />
             </View>
 
-            {/* Scrollable Chalisa Verses */}
+            {/* Reading area: verses + floating audio bubble (kept above the banner ad) */}
+            <View style={{ flex: 1 }} onLayout={e => setReadArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
             <ScrollView
                 ref={scrollRef}
-                contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 24, paddingBottom: 48 }}
+                contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 24, paddingBottom: 110 }}
                 onScroll={e => {
                     const next = scrollProgress(e);
                     setProgress(next);
@@ -140,46 +147,45 @@ export const ChalisaScreen = () => {
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
             >
-                {/* Title */}
-                <View style={{ alignItems: 'center', marginBottom: 24 }}>
-                    <Text style={{ fontSize: 30, fontWeight: '900', color: colors.primary, textAlign: 'center' }}>
+                {/* Header: title, invocation and reading controls */}
+                <LinearGradient
+                    colors={['#E2873A', '#A8174A', '#5A1A0A']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ borderRadius: 24, paddingHorizontal: 18, paddingTop: 22, paddingBottom: 14, marginBottom: 24, borderWidth: 1.5, borderColor: '#E9C46A' }}
+                >
+                    <Text style={{ fontSize: 28, fontWeight: '900', color: '#FFF4D6', textAlign: 'center' }}>
                         {data.title}
                     </Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12 }}>
-                        <View style={{ height: 1.5, width: 32, backgroundColor: colors.primary + '4D' }} />
-                        <MaterialCommunityIcons name="om" size={18} color={colors.primary} style={{ marginHorizontal: 12 }} />
-                        <View style={{ height: 1.5, width: 32, backgroundColor: colors.primary + '4D' }} />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 10 }}>
+                        <View style={{ height: 1.5, width: 40, backgroundColor: 'rgba(243,210,122,0.7)' }} />
+                        <MaterialCommunityIcons name="om" size={20} color="#F3D27A" style={{ marginHorizontal: 12 }} />
+                        <View style={{ height: 1.5, width: 40, backgroundColor: 'rgba(243,210,122,0.7)' }} />
                     </View>
                     {data.invocation && (
-                        <Text style={{ fontSize: 15, color: colors.textMuted, textAlign: 'center', marginTop: 12 }}>
+                        <Text style={{ fontSize: 14, color: 'rgba(255,240,210,0.9)', textAlign: 'center', marginTop: 10 }}>
                             {data.invocation}
                         </Text>
                     )}
-                </View>
 
-                {/* Controls Card (Language & Font) */}
-                <View
-                    style={{
-                        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24,
-                        backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 12,
-                    }}
-                >
-                    <TouchableOpacity
-                        onPress={() => navigation.navigate('ChalisaLanguage', { current: current.code })}
-                        activeOpacity={0.7}
-                        style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: 12, paddingLeft: 4, paddingRight: 10, height: 40 }}
-                    >
-                        <LangBadge code={current.code} active size={32} />
-                        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text, marginLeft: 8 }}>{current.native}</Text>
-                        <Ionicons name="chevron-forward" size={16} color={colors.textMuted} style={{ marginLeft: 4 }} />
-                    </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18 }}>
+                        <TouchableOpacity
+                            onPress={() => navigation.navigate('ChalisaLanguage', { current: current.code })}
+                            activeOpacity={0.75}
+                            style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 14, paddingLeft: 4, paddingRight: 10, height: 40 }}
+                        >
+                            <LangBadge code={current.code} active size={32} />
+                            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFF4D6', marginLeft: 8 }}>{current.native}</Text>
+                            <Ionicons name="chevron-forward" size={16} color="#FFF4D6" style={{ marginLeft: 4 }} />
+                        </TouchableOpacity>
 
-                    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceAlt, borderRadius: 12, height: 40 }}>
-                        {sizeButton('remove-circle-outline', -2)}
-                        <Text style={{ fontSize: 13, fontWeight: '800', color: colors.text, minWidth: 24, textAlign: 'center' }}>{fontSize}</Text>
-                        {sizeButton('add-circle-outline', 2)}
+                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 14, height: 40 }}>
+                            {sizeButton('remove-circle-outline', -2)}
+                            <Text style={{ fontSize: 13, fontWeight: '800', color: '#FFF4D6', minWidth: 24, textAlign: 'center' }}>{fontSize}</Text>
+                            {sizeButton('add-circle-outline', 2)}
+                        </View>
                     </View>
-                </View>
+                </LinearGradient>
 
                 {/* Doha Start */}
                 {renderDoha(data.doha_start, 'doha_start')}
@@ -190,18 +196,25 @@ export const ChalisaScreen = () => {
                     {data.chaupai.map((line, index) => (
                         <View
                             key={`chaupai_${index}`}
-                            style={{ marginBottom: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 20 }}
+                            style={{
+                                marginBottom: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 18,
+                                paddingVertical: 20, paddingHorizontal: 18, overflow: 'hidden',
+                            }}
                         >
+                            {/* saffron accent on the left edge */}
+                            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: index % 2 ? '#E9C46A' : colors.primary }} />
+                            {/* couplet number */}
+                            <View
+                                style={{
+                                    alignSelf: 'center', minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 8, marginBottom: 12,
+                                    backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primary + '55', alignItems: 'center', justifyContent: 'center',
+                                }}
+                            >
+                                <Text style={{ color: colors.primary, fontWeight: '900', fontSize: 13, fontVariant: ['tabular-nums'] }}>{index + 1}</Text>
+                            </View>
                             <Text style={{ fontSize, lineHeight: fontSize * 1.6, fontWeight: '700', color: colors.text, textAlign: 'center' }}>
                                 {line}
                             </Text>
-
-                            {/* Couplet Number Badge */}
-                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 14 }}>
-                                <View style={{ height: 1, width: 32, backgroundColor: colors.border }} />
-                                <Text style={{ marginHorizontal: 10, color: colors.primary, fontWeight: '900', fontSize: 13 }}>{index + 1}</Text>
-                                <View style={{ height: 1, width: 32, backgroundColor: colors.border }} />
-                            </View>
                         </View>
                     ))}
                 </View>
@@ -227,6 +240,8 @@ export const ChalisaScreen = () => {
                     <View style={{ height: 2, width: 96, backgroundColor: colors.primary + '33', borderRadius: 1, marginTop: 16 }} />
                 </View>
             </ScrollView>
+            <ChalisaFloatingPlayer width={readArea.width} height={readArea.height} />
+            </View>
 
             {/* Banner sits directly above the bottom tab bar */}
             <BannerAdBar />

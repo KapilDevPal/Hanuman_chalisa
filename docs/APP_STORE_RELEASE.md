@@ -6,9 +6,14 @@ A step-by-step guide for the first iOS release (v1.8.0) of this Expo app, using 
 
 ---
 
-## 0. Audio removed
+## 0. Audio: unlicensed recording is back in the app
 
-The app used to bundle a Chalisa recording downloaded from a music site. To avoid an App Store rejection under Guideline 5.2 (Intellectual Property), the audio player, the recording and the `expo-audio` package were removed in November 2026, on both iOS and Android. Add audio back only with a recording you own or have a written licence for.
+`assets/audio/hanuman_chalisa.mp3` is the same Chalisa recording that was removed in November 2026 (originally downloaded from a music site, `Mr-Jat.in`). It was restored on 2026-11-28 for the Mandir and Chalisa read-along player. There is no licence on file for it.
+
+- **Risk:** App Store rejection under Guideline 5.2 (Intellectual Property), and a copyright complaint or takedown on Google Play.
+- **Fix before an iOS submission (and ideally Android too):** replace the file with a recording you own or have a written licence for. Keep the same file name; no code changes are needed.
+- The Mandir sound effects (`assets/sounds/*.wav`) are original, synthesised by `scripts/gen_sounds.py`, and have no licensing issue.
+- `expo-audio` is configured without microphone or background playback (`app.json`), so no new permissions are declared.
 
 ---
 

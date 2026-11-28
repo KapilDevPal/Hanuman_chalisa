@@ -6,6 +6,7 @@ import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { HomeScreen } from '../screens/HomeScreen';
+import { MandirScreen } from '../screens/MandirScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { ChalisaScreen } from '../screens/ChalisaScreen';
 import { ChalisaLanguageScreen } from '../screens/ChalisaLanguageScreen';
@@ -49,7 +50,9 @@ const HomeStack = () => {
     const screenOptions = useStackOptions();
     return (
         <Stack.Navigator id="HomeStack" screenOptions={screenOptions}>
-            <Stack.Screen name="HomeMain" component={HomeScreen} options={{ headerShown: false }} />
+            {/* The Mandir is the default Home screen; the previous Home content lives one tap away. */}
+            <Stack.Screen name="HomeMain" component={MandirScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="HomeOverview" component={HomeScreen} options={{ title: T('home_overview') }} />
             <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: T('settings_title') }} />
             <Stack.Screen name="Sankalp" component={SankalpScreen} options={{ title: T('header_sankalp') }} />
             <Stack.Screen name="Wisdom" component={WisdomScreen} options={{ title: T('header_wisdom') }} />

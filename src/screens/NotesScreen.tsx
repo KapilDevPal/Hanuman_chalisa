@@ -96,7 +96,7 @@ export const NotesScreen = () => {
                                     {T('notes_gallery_empty')}
                                 </Text>
                             </View>
-                        ) : null
+                        ) : undefined
                     }
                     renderItem={({ item, index }) => (
                         <TouchableOpacity onPress={() => setViewerIndex(index)} activeOpacity={0.85} accessibilityLabel={item.caption}>
@@ -150,7 +150,7 @@ export const NotesScreen = () => {
                                     {T('notes_empty')}
                                 </Text>
                             </View>
-                        ) : null
+                        ) : undefined
                     }
                     renderItem={({ item }) => (
                         <View

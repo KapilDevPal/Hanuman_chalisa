@@ -3,7 +3,11 @@ import {
     View, Text, TouchableOpacity, ActivityIndicator,
     StyleSheet, ScrollView, RefreshControl,
 } from 'react-native';
-import { WebView } from 'react-native-webview';
+import { WebView as RNWebView, WebViewProps } from 'react-native-webview';
+
+// react-native-webview 14's platform-neutral typings omit `ref`; the component still forwards it.
+type WebViewHandle = { reload: () => void };
+const WebView = RNWebView as unknown as React.ComponentType<WebViewProps & React.RefAttributes<WebViewHandle>>;
 import { Ionicons } from '@expo/vector-icons';
 import { useRoute } from '@react-navigation/native';
 import { Colors } from '../constants/Colors';
@@ -38,7 +42,7 @@ export const WebViewScreen = () => {
     const [error, setError] = useState(false);
     const [progress, setProgress] = useState(0);
     const [refreshing, setRefreshing] = useState(false);
-    const webViewRef = useRef<WebView>(null);
+    const webViewRef = useRef<WebViewHandle>(null);
     const insets = useSafeAreaInsets();
     const { colors: theme } = useTheme();
     const { T } = useT();

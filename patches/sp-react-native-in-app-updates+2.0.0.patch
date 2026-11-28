@@ -1,0 +1,33 @@
+diff --git a/node_modules/sp-react-native-in-app-updates/android/src/main/java/com/sudoplz/rninappupdates/SpReactNativeInAppUpdatesModule.java b/node_modules/sp-react-native-in-app-updates/android/src/main/java/com/sudoplz/rninappupdates/SpReactNativeInAppUpdatesModule.java
+index ebb3902..742c032 100644
+--- a/node_modules/sp-react-native-in-app-updates/android/src/main/java/com/sudoplz/rninappupdates/SpReactNativeInAppUpdatesModule.java
++++ b/node_modules/sp-react-native-in-app-updates/android/src/main/java/com/sudoplz/rninappupdates/SpReactNativeInAppUpdatesModule.java
+@@ -105,6 +105,8 @@ public class SpReactNativeInAppUpdatesModule extends NativeSpInAppUpdatesSpec im
+             WritableMap map = Arguments.createMap();
+             int availability = appUpdateInfo.updateAvailability();
+             map.putInt("updateAvailability", availability);
++            // Patched (Hanuman Chalisa): lets JS see a finished flexible download (InstallStatus.DOWNLOADED = 11) on resume.
++            map.putInt("installStatus", appUpdateInfo.installStatus());
+             map.putBoolean("isImmediateUpdateAllowed", appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE));
+             map.putBoolean("isFlexibleUpdateAllowed", appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE));
+             map.putInt("updatePriority", appUpdateInfo.updatePriority());
+@@ -139,7 +141,18 @@ public class SpReactNativeInAppUpdatesModule extends NativeSpInAppUpdatesSpec im
+ 
+         // Checks that the platform will allow the specified type of update.
+         appUpdateInfoTask.addOnSuccessListener(appUpdateInfo -> {
+-            if (appUpdateInfo.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE) {
++            // Patched (Hanuman Chalisa): an interrupted IMMEDIATE update reports DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
++            // and must be resumed with startUpdateFlowForResult (Play Core guidance).
++            boolean resumingImmediate = resolvedUpdateType == AppUpdateType.IMMEDIATE
++                && appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS;
++            if (resumingImmediate) {
++                try {
++                    appUpdateManager.startUpdateFlowForResult(appUpdateInfo, AppUpdateType.IMMEDIATE, getCurrentActivity(), IN_APP_UPDATE_REQUEST_CODE);
++                    resolutionPromise.resolve("Done");
++                } catch (IntentSender.SendIntentException e) {
++                    resolutionPromise.reject("SendIntentException", "Error while resuming the update flow: " + e.toString());
++                }
++            } else if (appUpdateInfo.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE) {
+                 resolutionPromise.reject("Error", "Update unavailable, check checkNeedsUpdate.updateAvailability first");
+             } else if (!appUpdateInfo.isUpdateTypeAllowed(resolvedUpdateType)) {
+                 resolutionPromise.reject("Error", "Update type unavailable, check checkNeedsUpdate.isImmediateUpdateAllowed or checkNeedsUpdate.isFlexibleUpdateAllowed first.");

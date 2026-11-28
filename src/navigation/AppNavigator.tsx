@@ -2,7 +2,14 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator, StackNavigationOptions, TransitionPresets } from '@react-navigation/stack';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, getFocusedRouteNameFromRoute, RouteProp, ParamListBase } from '@react-navigation/native';
+
+/** Reading screens hide the tab bar; they show their own ReadingBar instead. */
+const isReading = (route: RouteProp<ParamListBase>) => {
+    if (route.name === 'Chalisa') return true; // the Chalisa tab is always a reader (incl. its language picker)
+    if (route.name === 'Home') return getFocusedRouteNameFromRoute(route) === 'Reader';
+    return false;
+};
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { HomeScreen } from '../screens/HomeScreen';
@@ -158,7 +165,7 @@ const AppNavigator = () => {
                     tabBarActiveTintColor: colors.primary,
                     tabBarInactiveTintColor: colors.textMuted,
                     tabBarHideOnKeyboard: true,
-                    tabBarStyle: {
+                    tabBarStyle: isReading(route) ? { display: 'none' } : {
                         backgroundColor: colors.surface,
                         borderTopWidth: 1,
                         borderTopColor: colors.border,

@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Share as RNShare, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ViewShot from 'react-native-view-shot';
-import Share from 'react-native-share';
+import * as Sharing from 'expo-sharing';
+import type ShareType from 'react-native-share';
 import { useTheme } from '../context/ThemeContext';
 import { useT } from '../hooks/useT';
 import { GUTTER } from '../components/ui';
@@ -22,20 +23,35 @@ const NAME_KEY = 'status_maker_name';
 const MAX_TEXT = 160;
 
 type Bg =
-    | { id: string; kind: 'murti'; deity: number }
+    | { id: string; kind: 'murti'; deity: string }
     | { id: string; kind: 'temple' }
     | { id: string; kind: 'gradient'; colors: [string, string, string] };
 
 const BACKGROUNDS: Bg[] = [
-    { id: 'hanuman', kind: 'murti', deity: 0 },
-    { id: 'panchmukhi', kind: 'murti', deity: 1 },
-    { id: 'salasar', kind: 'murti', deity: 2 },
-    { id: 'bal', kind: 'murti', deity: 3 },
+    { id: 'salasar', kind: 'murti', deity: 'salasar' },
+    { id: 'hanuman', kind: 'murti', deity: 'hanuman' },
+    { id: 'panchmukhi', kind: 'murti', deity: 'panchmukhi' },
+    { id: 'bal', kind: 'murti', deity: 'bal' },
     { id: 'temple', kind: 'temple' },
     { id: 'saffron', kind: 'gradient', colors: ['#FFB347', '#E8710A', '#8E2A0B'] },
     { id: 'maroon', kind: 'gradient', colors: ['#B3123E', '#6B0F2A', '#2B0711'] },
     { id: 'gold', kind: 'gradient', colors: ['#FFE7A3', '#E0A93B', '#7A4E0F'] },
 ];
+
+/**
+ * react-native-share is loaded only when sharing (never at app start), so a build that lacks
+ * its native module can't crash on launch. Returns null if the native module is missing.
+ */
+const loadShare = (): typeof ShareType | null => {
+    try {
+        return require('react-native-share').default as typeof ShareType;
+    } catch (error) {
+        console.warn('[StatusMaker] react-native-share unavailable', error);
+        return null;
+    }
+};
+
+const deityById = (id: string) => deities.find(d => d.id === id) ?? null;
 
 const dayOfYear = () => Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
 
@@ -91,13 +107,17 @@ export const StatusMakerScreen = () => {
         tapHaptic(true);
         setBusy(true);
         try {
-            const uri = await shot.current.capture();
-            await Share.open({
-                url: Platform.OS === 'android' && !uri.startsWith('file://') ? `file://${uri}` : uri,
-                type: 'image/jpeg',
-                message: `${text}\n\n${T('status_share_message')} ${APP_LINK}`,
-                failOnCancel: false,
-            });
+            const uri: string = await shot.current.capture();
+            const fileUri = Platform.OS === 'android' && !uri.startsWith('file://') ? `file://${uri}` : uri;
+            const message = `${text}\n\n${T('status_share_message')} ${APP_LINK}`;
+            const Share = loadShare();
+            if (Share) {
+                // image + message + store link in one share
+                await Share.open({ url: fileUri, type: 'image/jpeg', message, failOnCancel: false });
+            } else if (await Sharing.isAvailableAsync()) {
+                // fallback: image only
+                await Sharing.shareAsync(fileUri, { mimeType: 'image/jpeg' });
+            }
         } catch (error) {
             console.warn('[StatusMaker] share failed', error);
         } finally {
@@ -107,10 +127,10 @@ export const StatusMakerScreen = () => {
 
     const shareLinkOnly = () => {
         tapHaptic();
-        Share.open({ message: `${T('status_share_message')} ${APP_LINK}`, failOnCancel: false }).catch(() => { });
+        RNShare.share({ message: `${T('status_share_message')} ${APP_LINK}` }).catch(() => { });
     };
 
-    const murti = bg.kind === 'murti' ? deities[bg.deity] : null;
+    const murti = bg.kind === 'murti' ? deityById(bg.deity) : null;
 
     return (
         <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: GUTTER, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
@@ -193,7 +213,7 @@ export const StatusMakerScreen = () => {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -GUTTER, marginBottom: 18 }} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 8 }}>
                 {BACKGROUNDS.map(b => {
                     const active = b.id === bg.id;
-                    const d = b.kind === 'murti' ? deities[b.deity] : null;
+                    const d = b.kind === 'murti' ? deityById(b.deity) : null;
                     return (
                         <Pressable
                             key={b.id}

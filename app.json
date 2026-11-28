@@ -39,7 +39,8 @@
         {
           "android": {
             "enableProguardInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# react-native-share ships no consumer ProGuard rules; R8 strips its TurboModule (crash: 'RNShare' could not be found)\n-keep class cl.json.** { *; }\n\n# Room 2.2.x (pulled in by WorkManager 2.7 via Google ads/notifications) only keeps RoomDatabase\n# subclasses by name. R8 full mode then drops the no-arg constructor Room calls by reflection,\n# crashing at launch with \"Failed to create an instance of androidx.work.impl.WorkDatabase\".\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n"
           }
         }
       ],

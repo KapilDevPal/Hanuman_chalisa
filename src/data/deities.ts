@@ -36,6 +36,18 @@ const CHALISA: L = { hi: 'हनुमान चालीसा', en: 'Hanuman C
 /** Swipe pages: forms of Hanuman ji. Add/remove entries to change the temple. */
 export const deities: Deity[] = [
     {
+        id: 'salasar',
+        name: { hi: 'सालासर बालाजी', en: 'Salasar Balaji', pa: 'ਸਾਲਾਸਰ ਬਾਲਾਜੀ' },
+        short: { hi: 'सालासर बालाजी', en: 'Salasar Balaji', pa: 'ਸਾਲਾਸਰ ਬਾਲਾਜੀ' },
+        glyph: 'श्री',
+        image: require('../../assets/mandir/murti_salasar.png'),
+        mask: require('../../assets/mandir/murti_salasar_mask.png'),
+        glow: '#FFB86B',
+        bg: ['#D9772F', '#6B2A10', '#250E05'],
+        offering: { label: { hi: 'लड्डू चढ़ाएं', en: 'Offer Laddoo', pa: 'ਲੱਡੂ ਚੜ੍ਹਾਓ' }, icon: 'circle-multiple' },
+        chalisa: CHALISA,
+    },
+    {
         id: 'hanuman',
         name: { hi: 'श्री हनुमान जी', en: 'Shri Hanuman Ji', pa: 'ਸ਼੍ਰੀ ਹਨੂਮਾਨ ਜੀ' },
         short: { hi: 'हनुमान जी', en: 'Hanuman Ji', pa: 'ਹਨੂਮਾਨ ਜੀ' },
@@ -57,18 +69,6 @@ export const deities: Deity[] = [
         glow: '#FFD27A',
         bg: ['#C9562B', '#5E1D0C', '#1E0904'],
         offering: { label: { hi: 'चोला चढ़ाएं', en: 'Offer Chola', pa: 'ਚੋਲਾ ਚੜ੍ਹਾਓ' }, icon: 'tshirt-crew' },
-        chalisa: CHALISA,
-    },
-    {
-        id: 'salasar',
-        name: { hi: 'सालासर बालाजी', en: 'Salasar Balaji', pa: 'ਸਾਲਾਸਰ ਬਾਲਾਜੀ' },
-        short: { hi: 'सालासर बालाजी', en: 'Salasar Balaji', pa: 'ਸਾਲਾਸਰ ਬਾਲਾਜੀ' },
-        glyph: 'श्री',
-        image: require('../../assets/mandir/murti_salasar.png'),
-        mask: require('../../assets/mandir/murti_salasar_mask.png'),
-        glow: '#FFB86B',
-        bg: ['#D9772F', '#6B2A10', '#250E05'],
-        offering: { label: { hi: 'लड्डू चढ़ाएं', en: 'Offer Laddoo', pa: 'ਲੱਡੂ ਚੜ੍ਹਾਓ' }, icon: 'circle-multiple' },
         chalisa: CHALISA,
     },
     {

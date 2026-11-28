@@ -207,7 +207,7 @@ export const ChalisaScreen = () => {
             </View>
 
             {/* Banner sits above the reading bar */}
-            <BannerAdBar />
+            <BannerAdBar compact />
             <ReadingBar
                 onBack={goBack}
                 language={{ code: current.code, onPress: () => navigation.navigate('ChalisaLanguage', { current: current.code }) }}

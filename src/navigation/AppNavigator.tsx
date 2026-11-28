@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator, StackNavigationOptions, TransitionPresets } from '@react-navigation/stack';
-import { NavigationContainer, DefaultTheme, DarkTheme, getFocusedRouteNameFromRoute, RouteProp, ParamListBase } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, getFocusedRouteNameFromRoute, RouteProp, ParamListBase, useNavigationContainerRef } from '@react-navigation/native';
+import { Notifications } from '../utils/notificationsCompat';
 
 /** Reading screens hide the tab bar; they show their own ReadingBar instead. */
 const isReading = (route: RouteProp<ParamListBase>) => {
@@ -143,8 +144,24 @@ const AppNavigator = () => {
         },
     };
 
+    // Tapping a daily reminder (8 AM read / 6 PM listen) opens the Chalisa, also from a cold start.
+    const navRef = useNavigationContainerRef<any>();
+    const openFromNotification = React.useCallback((data?: Record<string, unknown>) => {
+        if (data?.screen === 'Chalisa' && navRef.isReady()) navRef.navigate('Chalisa');
+    }, [navRef]);
+    React.useEffect(() => {
+        if (!Notifications) return;
+        const sub = Notifications.addNotificationResponseReceivedListener(r => openFromNotification(r.notification.request.content.data));
+        return () => sub.remove();
+    }, [openFromNotification]);
+    const onNavReady = React.useCallback(() => {
+        Notifications?.getLastNotificationResponseAsync()
+            .then(r => { if (r) openFromNotification(r.notification.request.content.data); })
+            .catch(() => { });
+    }, [openFromNotification]);
+
     return (
-        <NavigationContainer theme={navTheme}>
+        <NavigationContainer ref={navRef} onReady={onNavReady} theme={navTheme}>
             <Tab.Navigator
                 id="MainTabs"
                 screenOptions={({ route }) => ({

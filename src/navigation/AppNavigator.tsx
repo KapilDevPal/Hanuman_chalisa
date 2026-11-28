@@ -2,10 +2,19 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator, StackNavigationOptions, TransitionPresets } from '@react-navigation/stack';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, getFocusedRouteNameFromRoute, RouteProp, ParamListBase } from '@react-navigation/native';
+
+/** Reading screens hide the tab bar; they show their own ReadingBar instead. */
+const isReading = (route: RouteProp<ParamListBase>) => {
+    if (route.name === 'Chalisa') return true; // the Chalisa tab is always a reader (incl. its language picker)
+    if (route.name === 'Home') return getFocusedRouteNameFromRoute(route) === 'Reader';
+    return false;
+};
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { HomeScreen } from '../screens/HomeScreen';
+import { MandirScreen } from '../screens/MandirScreen';
+import { StatusMakerScreen } from '../screens/StatusMakerScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { ChalisaScreen } from '../screens/ChalisaScreen';
 import { ChalisaLanguageScreen } from '../screens/ChalisaLanguageScreen';
@@ -49,7 +58,10 @@ const HomeStack = () => {
     const screenOptions = useStackOptions();
     return (
         <Stack.Navigator id="HomeStack" screenOptions={screenOptions}>
-            <Stack.Screen name="HomeMain" component={HomeScreen} options={{ headerShown: false }} />
+            {/* The Mandir is the default Home screen; the previous Home content lives one tap away. */}
+            <Stack.Screen name="HomeMain" component={MandirScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="StatusMaker" component={StatusMakerScreen} options={{ title: T('status_title') }} />
+            <Stack.Screen name="HomeOverview" component={HomeScreen} options={{ title: T('home_overview') }} />
             <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: T('settings_title') }} />
             <Stack.Screen name="Sankalp" component={SankalpScreen} options={{ title: T('header_sankalp') }} />
             <Stack.Screen name="Wisdom" component={WisdomScreen} options={{ title: T('header_wisdom') }} />
@@ -155,7 +167,7 @@ const AppNavigator = () => {
                     tabBarActiveTintColor: colors.primary,
                     tabBarInactiveTintColor: colors.textMuted,
                     tabBarHideOnKeyboard: true,
-                    tabBarStyle: {
+                    tabBarStyle: isReading(route) ? { display: 'none' } : {
                         backgroundColor: colors.surface,
                         borderTopWidth: 1,
                         borderTopColor: colors.border,

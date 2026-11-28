@@ -50,3 +50,6 @@ credentials.json
 *.mobileprovision
 keystore.properties
 .env*
+
+# Google Play Developer API service account (scripts/play-release.mjs)
+play-service-account.json

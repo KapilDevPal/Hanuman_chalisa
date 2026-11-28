@@ -1,16 +1,16 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
-import { InteractionManager } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { Notifications } from './src/utils/notificationsCompat';
 import { LanguageProvider, useLanguage } from './src/context/LanguageContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { UserProvider } from './src/context/UserContext';
+import { ChalisaAudioProvider } from './src/context/ChalisaAudioContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import { scheduleDailyReminder } from './src/utils/notifications';
 import { initAds } from './src/ads/initAds';
-import { useInAppUpdates } from './src/hooks/useInAppUpdates';
+import { InAppUpdateHost } from './src/components/InAppUpdateHost';
 
 // Keep the native splash (logo on app background) up until saved theme/language are loaded,
 // so the first frame the user sees is the real home screen in the right theme and language.
@@ -32,11 +32,14 @@ function AppContent() {
     if (ready) SplashScreen.hideAsync().catch(() => { });
   }, [ready]);
 
-  // Google Play flexible update check (Android release builds only; no-op in Expo Go)
-  useInAppUpdates(ready);
-
   if (!ready) return null;
-  return <AppNavigator />;
+  return (
+    <>
+      <AppNavigator />
+      {/* Google Play in-app updates by release priority (Android Play builds only; no-op on iOS / Expo Go) */}
+      <InAppUpdateHost ready={ready} />
+    </>
+  );
 }
 
 // ─── Root App ─────────────────────────────────────────────────────────────────
@@ -44,21 +47,28 @@ export default function App() {
   // Defer non-essential startup work until the first screen is interactive, so the
   // AdMob SDK init and notification scheduling never block the main thread at launch (ANR).
   useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => {
-      setTimeout(() => {
+    // (InteractionManager was removed in React Native 0.82+; requestIdleCallback replaces it.)
+    let timer;
+    const idle = requestIdleCallback(() => {
+      timer = setTimeout(() => {
         scheduleDailyReminder();
         initAds();
       }, 3000);
     });
-    return () => task.cancel();
+    return () => {
+      cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
   }, []);
 
   return (
     <ThemeProvider>
       <LanguageProvider>
         <UserProvider>
-          <ThemedStatusBar />
-          <AppContent />
+          <ChalisaAudioProvider>
+            <ThemedStatusBar />
+            <AppContent />
+          </ChalisaAudioProvider>
         </UserProvider>
       </LanguageProvider>
     </ThemeProvider>

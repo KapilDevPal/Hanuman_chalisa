@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import mobileAds, { AdsConsent, AdsConsentPrivacyOptionsRequirementStatus } from 'react-native-google-mobile-ads';
 import { ADS_ENABLED } from './config';
+import { gma } from './gma';
 
 let startPromise: Promise<boolean> | null = null;
 
@@ -9,7 +9,8 @@ let startPromise: Promise<boolean> | null = null;
  * then initialise the SDK. Resolves true when ads may be requested.
  */
 export function initAds(): Promise<boolean> {
-    if (!ADS_ENABLED) return Promise.resolve(false);
+    if (!ADS_ENABLED || !gma) return Promise.resolve(false);
+    const { AdsConsent, default: mobileAds } = gma;
     if (!startPromise) {
         startPromise = (async () => {
             try {
@@ -43,13 +44,13 @@ export function useAdsReady(): boolean {
 
 /** Whether the user must be offered a way to change their ad consent choice. */
 export async function privacyOptionsRequired(): Promise<boolean> {
-    if (!ADS_ENABLED) return false;
+    if (!ADS_ENABLED || !gma) return false;
     try {
-        const info = await AdsConsent.getConsentInfo();
-        return info.privacyOptionsRequirementStatus === AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
+        const info = await gma.AdsConsent.getConsentInfo();
+        return info.privacyOptionsRequirementStatus === gma.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
     } catch {
         return false;
     }
 }
 
-export const showPrivacyOptions = () => AdsConsent.showPrivacyOptionsForm().catch(() => { });
+export const showPrivacyOptions = () => gma?.AdsConsent.showPrivacyOptionsForm().catch(() => { });

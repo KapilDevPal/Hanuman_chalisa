@@ -349,6 +349,9 @@ export const MandirScreen = () => {
                         <Text style={s.nameText} numberOfLines={1}>{pick(deity.name, language)}</Text>
                     </Animated.View>
                 </View>
+                <Pressable onPress={() => navigation.navigate('StatusMaker')} hitSlop={10} style={s.circleBtn} accessibilityLabel={T('status_title')}>
+                    <MaterialCommunityIcons name="share-variant" size={19} color="#5A2A08" />
+                </Pressable>
                 <Pressable onPress={() => setMuted(m => !m)} hitSlop={10} style={s.circleBtn} accessibilityLabel={muted ? 'Unmute' : 'Mute'}>
                     <Ionicons name={muted ? 'volume-mute' : 'volume-high'} size={20} color="#5A2A08" />
                 </Pressable>

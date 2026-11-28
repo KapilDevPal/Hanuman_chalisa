@@ -1,4 +1,9 @@
-import { Linking, Share, Alert } from 'react-native';
+import { Linking, Share, Alert, Platform } from 'react-native';
+
+/** Store link for this app, shared with status images. */
+export const APP_LINK = Platform.OS === 'ios'
+    ? 'https://apps.apple.com/app/id6826591481'
+    : 'https://play.google.com/store/apps/details?id=com.kapildevpal.hanuman_chalisa';
 
 export const INSTAGRAM_URL = 'https://www.instagram.com/mandirpedia/';
 export const MANDIRPEDIA_URL = 'https://mandirpedia.com/';

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, Vibration, Alert, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useUser } from '../context/UserContext';
 import { useTheme } from '../context/ThemeContext';
 import { SonarButton } from '../components/SonarButton';
@@ -22,8 +21,8 @@ const JAAP_NAMES = [
 
 const GOALS = [11, 21, 51, 108, 1008];
 
-const RING = 268;
-const STROKE = 10;
+const RING = 222;
+const STROKE = 8;
 const R = (RING - STROKE) / 2;
 const CIRC = 2 * Math.PI * R;
 
@@ -59,34 +58,33 @@ export const JaapScreen = () => {
 
     return (
         <View style={{ flex: 1, backgroundColor: colors.background }}>
-            <Screen safeTop>
+            <Screen safeTop contentContainerStyle={{ paddingBottom: 20 }}>
                 <PageTitle
                     title={T('jaap_title')}
-                    subtitle={T('jaap_subtitle')}
                     right={<IconButton icon="refresh" onPress={confirmReset} accessibilityLabel={T('jaap_reset')} />}
-                    style={{ marginBottom: 16 }}
+                    style={{ marginBottom: 10 }}
                 />
 
-                {/* Today */}
+                {/* Today: one compact strip */}
                 <LinearGradient
                     colors={['#E2873A', '#A8174A', '#5A1A0A']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
-                    style={{ borderRadius: RADIUS + 4, padding: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#E9C46A' }}
+                    style={{ borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#E9C46A' }}
                 >
-                    <View style={{ flex: 1 }}>
-                        <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,240,210,0.85)' }}>{T('home_jaap_today')}</Text>
-                        <Text style={{ fontSize: 40, fontWeight: '900', color: '#FFF4D6', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{jaapCount}</Text>
+                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+                        <Text style={{ fontSize: 28, fontWeight: '900', color: '#FFF4D6', fontVariant: ['tabular-nums'] }}>{jaapCount}</Text>
+                        <Text style={{ fontSize: 12, fontWeight: '700', color: 'rgba(255,240,210,0.85)' }}>{T('home_jaap_today')}</Text>
                     </View>
-                    <View style={{ alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10 }}>
-                        <Text style={{ fontSize: 22 }}>📿</Text>
-                        <Text style={{ fontSize: 22, fontWeight: '900', color: '#FFF4D6', fontVariant: ['tabular-nums'] }}>{malas}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 }}>
+                        <Text style={{ fontSize: 15 }}>📿</Text>
+                        <Text style={{ fontSize: 17, fontWeight: '900', color: '#FFF4D6', fontVariant: ['tabular-nums'] }}>{malas}</Text>
                         <Text style={{ fontSize: 11, color: 'rgba(255,240,210,0.85)' }}>{T('jaap_malas')}</Text>
                     </View>
                 </LinearGradient>
 
                 {/* Round progress ring around the chant button */}
-                <View style={{ alignItems: 'center', justifyContent: 'center', height: RING + 40 }}>
+                <View style={{ alignItems: 'center', justifyContent: 'center', height: RING + 16, marginTop: 6 }}>
                     <Svg width={RING} height={RING} style={{ position: 'absolute' }}>
                         <Circle cx={RING / 2} cy={RING / 2} r={R} stroke={colors.surfaceAlt} strokeWidth={STROKE} fill="none" />
                         <Circle
@@ -96,10 +94,10 @@ export const JaapScreen = () => {
                         />
                     </Svg>
                     <View style={{ marginVertical: -48 }}>
-                        <SonarButton onPress={handleTap} label={activeMantra?.label ?? jaapName ?? 'राम'} sublabel={T('jaap_tap')} size={212} />
+                        <SonarButton onPress={handleTap} label={activeMantra?.label ?? jaapName ?? 'राम'} sublabel={T('jaap_tap')} size={174} />
                     </View>
                 </View>
-                <Text style={{ textAlign: 'center', fontSize: 14, fontWeight: '700', color: colors.textMuted, marginBottom: 22, fontVariant: ['tabular-nums'] }}>
+                <Text style={{ textAlign: 'center', fontSize: 13, fontWeight: '700', color: colors.textMuted, marginBottom: 14, fontVariant: ['tabular-nums'] }}>
                     {inRound} / {target} {T('jaap_this_round')}
                 </Text>
 
@@ -108,7 +106,7 @@ export const JaapScreen = () => {
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
-                    style={{ marginHorizontal: -GUTTER, marginBottom: 22 }}
+                    style={{ marginHorizontal: -GUTTER, marginBottom: 14 }}
                     contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 10 }}
                 >
                     {JAAP_NAMES.map(item => {
@@ -120,12 +118,11 @@ export const JaapScreen = () => {
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: active }}
                                 style={{
-                                    minWidth: 92, height: 72, borderRadius: 16, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center',
+                                    minWidth: 76, height: 46, borderRadius: 14, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center',
                                     backgroundColor: active ? colors.primary : colors.surface, borderWidth: 1.5, borderColor: active ? colors.primary : colors.border,
                                 }}
                             >
-                                <Text style={{ fontSize: 20, fontWeight: '800', color: active ? colors.onPrimary : colors.text }} numberOfLines={1}>{item.label}</Text>
-                                {active && <MaterialCommunityIcons name="check-circle" size={14} color={colors.onPrimary} style={{ marginTop: 4 }} />}
+                                <Text style={{ fontSize: 16, fontWeight: '800', color: active ? colors.onPrimary : colors.text }} numberOfLines={1}>{item.label}</Text>
                             </Pressable>
                         );
                     })}
@@ -143,7 +140,7 @@ export const JaapScreen = () => {
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: active }}
                                 style={{
-                                    flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+                                    flex: 1, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
                                     backgroundColor: active ? colors.surface : 'transparent',
                                     ...(active ? { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 } : {}),
                                 }}

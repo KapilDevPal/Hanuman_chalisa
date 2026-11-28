@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, ScrollView, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { View, Text, ScrollView, Pressable, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -162,8 +162,10 @@ export const ChalisaScreen = () => {
                     {pill(`Chaupai • ${chaupaiLabel}`)}
                     <View style={{ marginBottom: 24 }}>
                         {data.chaupai.map((line, index) => (
-                            <View
+                            <Pressable
                                 key={`chaupai_${index}`}
+                                onLongPress={() => navigation.navigate('Home', { screen: 'StatusMaker', params: { text: line } })}
+                                delayLongPress={450}
                                 style={{ marginBottom: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 20 }}
                             >
                                 <Text style={{ fontSize, lineHeight: fontSize * 1.6, fontWeight: '700', color: colors.text, textAlign: 'center' }}>
@@ -176,7 +178,7 @@ export const ChalisaScreen = () => {
                                     <Text style={{ marginHorizontal: 10, color: colors.primary, fontWeight: '900', fontSize: 13 }}>{index + 1}</Text>
                                     <View style={{ height: 1, width: 32, backgroundColor: colors.border }} />
                                 </View>
-                            </View>
+                            </Pressable>
                         ))}
                     </View>
 
